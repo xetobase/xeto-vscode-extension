@@ -9,7 +9,7 @@ The XETO Extension for VSCode provides language support and code editing feature
 
 ### Key Features
 
-- **Syntax highlighting** - with semantic token support, including embedded language highlighting inside heredocs (`<axon:--->`, `<js:--->`, `<py:--->`, `<md:--->`)
+- **Syntax highlighting** - with semantic token support, including embedded language highlighting inside heredocs (`<axon:--->`, `<js:--->`, `<py:--->`, `<md:--->`) and ion sketches (`<sketch:--->`: markup, widget tags, `{#if}`/`{#each}` blocks, Axon expressions and `tw` classes)
 - **Code completion** - type-aware suggestions: inherited slots, enum values, choice subtypes, query constraints, and meta tags — with smart indentation inside `{ }` blocks
 - **Go to definition** - across local files and external libraries
 - **Hover information** - inline documentation on hover
