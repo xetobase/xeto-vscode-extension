@@ -8,43 +8,11 @@ export const VARS: {
   env: "BROWSER",
 };
 
-export const isPartOfLib = async (
-  path: string,
-  connection: Connection
-): Promise<boolean> => {
-  if (VARS.env === "BROWSER") {
-    const split = path.split("/");
-
-    return await connection.sendRequest("xfs/exists", {
-      path: [...[...split].slice(0, -1), "lib.xeto"].join("/"),
-    });
-  } else {
-    try {
-      const fs = await import("fs/promises");
-      const osPath = await import("path");
-
-      let libPath: string;
-      try { libPath = fileURLToPath(path); } catch { libPath = path; }
-
-      const stat = await fs.stat(
-        osPath.join(libPath, "..", "lib.xeto")
-      );
-      if (stat.isFile()) {
-        return true;
-      }
-    } catch {
-      return false;
-    }
-
-    return false;
-  }
-};
-
 /**
  * Walk up from a file's directory looking for the nearest lib.xeto, returning
- * the name of the directory that contains it (the lib name), or null.  Used
- * for data files (.xetod) which may live in a subfolder of their lib (e.g.
- * `<lib>/aura/build.xetod`), where the sibling-only isPartOfLib check fails.
+ * the name of the directory that contains it (the lib name), or null.  Lib
+ * source and data files may live in subfolders of their lib (e.g.
+ * `<lib>/widget/button.xeto` or `<lib>/aura/build.xetod`).
  */
 export const findOwningLibName = async (
   path: string,

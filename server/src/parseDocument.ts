@@ -4,7 +4,7 @@ import {
   DiagnosticSeverity,
 } from "vscode-languageserver";
 import { eventBus, EVENT_TYPE } from "./events";
-import { isCompilerError, isPartOfLib, findOwningLibName } from "./utils";
+import { isCompilerError, findOwningLibName } from "./utils";
 import { ProtoCompiler } from "./compiler/Compiler";
 import { type LibraryManager, XetoLib } from "./libraries";
 import {
@@ -53,8 +53,8 @@ export const populateLibraryManager = async (
   const split = compiler.sourceUri.split("/");
 
   // data files (.xetod) hold a typed dict instance, never lib content.
-  // They may live in a subfolder of their lib (e.g. <lib>/aura/build.xetod),
-  // so resolve the owning lib by walking up instead of the sibling check.
+  // They may live in a subfolder of their lib (e.g. <lib>/aura/build.xetod)
+  // and are only bound to an already-registered lib, never added to it.
   const isDataFile = compiler.sourceUri.endsWith(".xetod");
 
   if (isDataFile) {
@@ -67,7 +67,9 @@ export const populateLibraryManager = async (
     return [];
   }
 
-  const hasLib = await isPartOfLib(compiler.sourceUri, connection);
+  // lib source may live in subfolders of the lib dir (e.g. <lib>/widget/button.xeto),
+  // so resolve the owning lib by walking up to the nearest lib.xeto
+  const owningLibName = await findOwningLibName(compiler.sourceUri, connection);
 
   let libName: string | undefined;
   let libVersion = "";
@@ -75,8 +77,8 @@ export const populateLibraryManager = async (
   const deps: string[] = [];
   const unresolvedDeps: Array<{ name: string; loc: FileLoc }> = [];
 
-  if (hasLib) {
-    libName = split[split.length - 2];
+  if (owningLibName != null) {
+    libName = owningLibName;
   }
 
   const isLibMeta = compiler.sourceUri.endsWith("lib.xeto");
