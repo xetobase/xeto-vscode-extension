@@ -49,7 +49,8 @@
           "meta.embedded.block.js": "javascript",
           "meta.embedded.block.python": "python",
           "meta.embedded.block.axon": "axon",
-          "meta.embedded.block.md": "markdown"
+          "meta.embedded.block.md": "markdown",
+          "meta.embedded.block.sketch": "html"
         }
       },
       {

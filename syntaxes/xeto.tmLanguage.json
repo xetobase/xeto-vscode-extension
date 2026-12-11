@@ -69,6 +69,7 @@
         { "include": "#embeddedJS" },
         { "include": "#embeddedPython" },
         { "include": "#embeddedMarkdown" },
+        { "include": "#embeddedSketch" },
         { "include": "#protoIntersection" },
         { "include": "#trailingDoc" },
         { "include": "#heredoc" }
@@ -288,6 +289,166 @@
           "include": "text.html.markdown"
         }
       ]
+    },
+    "embeddedSketch": {
+      "name": "meta.embedded.block.sketch",
+      "begin": "\\b(sketch)\\s*(:)\\s*(-{3,})",
+      "end": "-{3,}",
+      "beginCaptures": {
+        "1": { "name": "entity.name.tag.xeto" },
+        "2": { "name": "keyword.control" },
+        "3": { "name": "punctuation.definition.string.begin.xeto" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.xeto" }
+      },
+      "patterns": [{ "include": "#sketchMarkup" }]
+    },
+    "sketchMarkup": {
+      "patterns": [
+        { "include": "#sketchComment" },
+        { "include": "#sketchWidgetTag" },
+        { "include": "#sketchElemTag" },
+        { "include": "#sketchBrace" },
+        { "include": "#sketchEntity" }
+      ]
+    },
+    "sketchComment": {
+      "name": "comment.block.html",
+      "begin": "<!--",
+      "end": "-->"
+    },
+    "sketchWidgetTag": {
+      "name": "meta.tag.widget.sketch",
+      "begin": "(</?)((?:[a-zA-Z_][\\w.]*::)?[A-Z]\\w*)",
+      "end": "/?>",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "support.class.component.sketch" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "patterns": [{ "include": "#sketchAttrs" }]
+    },
+    "sketchElemTag": {
+      "name": "meta.tag.sketch",
+      "begin": "(</?)([a-z][\\w-]*)",
+      "end": "/?>",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.begin.html" },
+        "2": { "name": "entity.name.tag.html" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.tag.end.html" }
+      },
+      "patterns": [{ "include": "#sketchAttrs" }]
+    },
+    "sketchAttrs": {
+      "patterns": [
+        { "include": "#sketchBrace" },
+        { "include": "#sketchTw" },
+        {
+          "match": "\\b(on|bind|attr)(:)([\\w-]+)",
+          "captures": {
+            "1": { "name": "keyword.other.sketch" },
+            "2": { "name": "punctuation.separator.key-value.sketch" },
+            "3": { "name": "entity.other.attribute-name.html" }
+          }
+        },
+        {
+          "match": "[\\w-]+",
+          "name": "entity.other.attribute-name.html"
+        },
+        {
+          "match": "=",
+          "name": "punctuation.separator.key-value.html"
+        },
+        {
+          "name": "string.quoted.double.html",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "include": "#sketchBrace" }, { "include": "#sketchLocale" }, { "include": "#sketchEntity" }]
+        },
+        {
+          "name": "string.quoted.single.html",
+          "begin": "'",
+          "end": "'",
+          "patterns": [{ "include": "#sketchBrace" }, { "include": "#sketchLocale" }, { "include": "#sketchEntity" }]
+        }
+      ]
+    },
+    "sketchTw": {
+      "begin": "\\b(tw)\\s*(=)\\s*([\"'])",
+      "end": "\\3",
+      "contentName": "string.quoted.tailwind.sketch",
+      "beginCaptures": {
+        "1": { "name": "entity.other.attribute-name.html" },
+        "2": { "name": "punctuation.separator.key-value.html" },
+        "3": { "name": "punctuation.definition.string.begin.html" }
+      },
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.html" }
+      },
+      "patterns": [
+        { "include": "#sketchBrace" },
+        {
+          "match": "[^\\s\"'{]+",
+          "name": "entity.other.attribute-name.class.tailwind"
+        }
+      ]
+    },
+    "sketchBrace": {
+      "patterns": [
+        {
+          "name": "meta.directive.sketch",
+          "begin": "(\\{)([#:/@])([a-zA-Z_]\\w*)",
+          "end": "\\}",
+          "beginCaptures": {
+            "1": { "name": "punctuation.section.embedded.begin.sketch" },
+            "2": { "name": "keyword.control.sketch" },
+            "3": { "name": "keyword.control.sketch" }
+          },
+          "endCaptures": {
+            "0": { "name": "punctuation.section.embedded.end.sketch" }
+          },
+          "patterns": [
+            { "match": "\\bas\\b", "name": "keyword.control.sketch" },
+            { "include": "#sketchExprBody" }
+          ]
+        },
+        {
+          "name": "meta.embedded.expression.axon",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": { "name": "punctuation.section.embedded.begin.sketch" }
+          },
+          "endCaptures": {
+            "0": { "name": "punctuation.section.embedded.end.sketch" }
+          },
+          "patterns": [{ "include": "#sketchExprBody" }]
+        }
+      ]
+    },
+    "sketchExprBody": {
+      "patterns": [
+        { "include": "#sketchLocale" },
+        {
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [{ "include": "#sketchExprBody" }]
+        },
+        { "include": "source.axon" }
+      ]
+    },
+    "sketchLocale": {
+      "match": "\\$<[\\w.:]+>",
+      "name": "constant.other.locale.sketch"
+    },
+    "sketchEntity": {
+      "match": "&[a-zA-Z0-9#]+;",
+      "name": "constant.character.entity.html"
     },
     "protoUnnamed": {
       "name": "xeto.proto.unnamed",
